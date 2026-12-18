@@ -1,6 +1,7 @@
 import os
-from pydantic_settings import BaseSettings
 from typing import List
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "StratIQ AI"
@@ -16,9 +17,11 @@ class Settings(BaseSettings):
         "http://127.0.0.1:3000"
     ]
 
-    class Config:
-        case_sensitive = True
-        env_file = ".env"
-        extra = "ignore"
+    model_config = SettingsConfigDict(
+        case_sensitive=True,
+        env_file=".env",
+        extra="ignore",
+    )
+
 
 settings = Settings()

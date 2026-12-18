@@ -79,3 +79,20 @@ def test_evaluate_initiative_health_weights():
     assert result["rule_severity"] == "CRITICAL"
     assert len(result["reasons"]) >= 3
     assert len(result["recommended_actions"]) >= 2
+
+
+def test_risk_engine_edge_cases():
+    # Zero target KPI must not divide by zero
+    zero_kpi = KPI(name="Churn", target_value=0.0, current_value=5.0, is_higher_better=False)
+    assert compute_kpi_deviation(zero_kpi) == 0.0
+
+    # Empty milestones and KPIs use neutral baseline scores
+    m_score, delayed, max_delay = calculate_milestone_health([])
+    assert (m_score, delayed, max_delay) == (85.0, 0, 0)
+    k_score, deviations, worst_dev = calculate_kpi_health([])
+    assert (k_score, deviations, worst_dev) == (85.0, [], 0.0)
+
+    # Resolved blockers do not penalize health
+    resolved = Blocker(title="Old outage", severity="CRITICAL", status="RESOLVED", days_open=30, owner="SRE")
+    b_score, count, days, active = calculate_blocker_health([resolved])
+    assert (b_score, count, days, active) == (100.0, 0, 0, [])
